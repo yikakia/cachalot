@@ -3,6 +3,7 @@ package cache
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"time"
 )
 
@@ -12,8 +13,27 @@ func NewBaseCache[T any](store Store) *BaseCache[T] {
 
 var _ Cache[[]byte] = &BaseCache[[]byte]{}
 
-func baseCacheFactory[T any](s Store) Cache[T] {
-	return &BaseCache[T]{store: s}
+func baseCacheFactory[T any](s Store) (Cache[T], error) {
+	if isNil(s) {
+		return nil, fmt.Errorf("a non-nil Store is required")
+	}
+	return &BaseCache[T]{store: s}, nil
+}
+
+func isNil(v any) bool {
+	if v == nil {
+		return true
+	}
+
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Map,
+		reflect.Pointer, reflect.UnsafePointer,
+		reflect.Interface, reflect.Slice:
+		return rv.IsNil()
+	default:
+		return false
+	}
 }
 
 type BaseCache[T any] struct {
