@@ -35,6 +35,7 @@ type MultiCache[T any] interface {
 	Delete(ctx context.Context, key string, opts ...cache.CallOption) error
 	Clear(ctx context.Context) error
 	Caches() []cache.Cache[T]
+	// FetchByLoader 当需要 LoaderFn 而实际未配置时，应当返回可被 errors.Is(err,cache.ErrLoaderFnNil) 断言的错误
 	FetchByLoader(ctx context.Context, key string, opts ...cache.CallOption) (T, error)
 	Logger() telemetry.Logger
 	Metrics() telemetry.Metrics
@@ -122,6 +123,9 @@ func (m *multiCache[T]) Caches() []cache.Cache[T] {
 }
 
 func (m *multiCache[T]) FetchByLoader(ctx context.Context, key string, opts ...cache.CallOption) (val T, err error) {
+	if m.cfg.LoaderFn == nil {
+		return val, fmt.Errorf("please check Multicache build config,a LoaderFn is required. %w", cache.ErrLoaderFnNil)
+	}
 	return m.cfg.LoaderFn(ctx, key, opts...)
 }
 

@@ -15,7 +15,10 @@ type MultiBuilder[T any] struct {
 	err                  error
 	name                 string
 	caches               []cache.Cache[T]
-	needLoaderFnNilCheck bool
+	needLoaderFnNilCheck bool // 是否需要loaderFn检查，默认为true 需要调用 WithRequiredLoader 进行设置
+	// fetchPolicy 是否修改过，默认为 false 在用户调用 WithRequiredLoader 后，默认的策略会导致每次需要回源的时候都失败
+	// 因此需要在构建阶段就抛出错误
+	fetchPolicyModified bool
 
 	singleFlight bool
 	metrics      telemetry.Metrics
@@ -57,7 +60,7 @@ func NewMultiBuilder[T any](name string, caches ...cache.Cache[T]) *MultiBuilder
 }
 
 // WithLoader 设置回源函数
-// 默认配置 FetchPolicy = multicache.FetchPolicySequential 时必传 不然会运行时 panic
+// 默认配置 FetchPolicy = multicache.FetchPolicySequential 时必传 不然会在调用时报错
 func (b *MultiBuilder[T]) WithLoader(fn decorator.LoaderFn[T]) *MultiBuilder[T] {
 	b.cfg.LoaderFn = fn
 	return b
@@ -66,6 +69,7 @@ func (b *MultiBuilder[T]) WithLoader(fn decorator.LoaderFn[T]) *MultiBuilder[T] 
 // WithFetchPolicy 设置查询策略
 func (b *MultiBuilder[T]) WithFetchPolicy(policy multicache.FetchPolicy[T]) *MultiBuilder[T] {
 	b.cfg.FetchPolicy = policy
+	b.fetchPolicyModified = true
 	return b
 }
 
@@ -104,7 +108,11 @@ func (b *MultiBuilder[T]) WithMetrics(metrics telemetry.Metrics) *MultiBuilder[T
 }
 
 // WithRequiredLoader 设置是否必须提供 LoaderFn。
-// 当策略不依赖 LoaderFn 时可设置为 false。
+// 当策略不依赖 LoaderFn 时可设置为 false
+//
+// 若 FetchPolicy 实际上依赖 LoaderFn 而此处设置为 false 时，可能会在调用时产生错误
+//
+// 注意：此项设置为 false 时，回源函数的 singleflight 包装会依赖是否实际传入 LoaderFn 而决定是否进行包装
 func (b *MultiBuilder[T]) WithRequiredLoader(enabled bool) *MultiBuilder[T] {
 	b.needLoaderFnNilCheck = enabled
 	return b
@@ -117,11 +125,17 @@ func (b *MultiBuilder[T]) Build() (multicache.MultiCache[T], error) {
 	}
 
 	if b.needLoaderFnNilCheck && b.cfg.LoaderFn == nil {
-		return nil, errors.New("loader function is required")
+		return nil, errors.New("[MultiBuilder.Build] loader function is required")
+	}
+
+	// 默认的策略需要 LoaderFn 如果没有配置 LoaderFn 的话会报错
+	if !b.fetchPolicyModified && b.cfg.LoaderFn == nil {
+		return nil, errors.New("[MultiBuilder.Build] when use default policy, loader function is required")
 	}
 
 	finalCfg := b.cfg
-	if b.singleFlight {
+	// 防御 当LoaderFn存在时才进行包装
+	if b.singleFlight && b.cfg.LoaderFn != nil {
 		finalCfg.LoaderFn = decorator.SingleflightWrapper(finalCfg.LoaderFn)
 	}
 
