@@ -114,6 +114,22 @@ For full control over the pipeline, use:
 - `core/multicache`: Multi-level cache orchestration (`Config`, policy functions, error handling).
 - `core/decorator`: Reusable capability decorators.
 
+
+## Stores ready to use
+
+there’s some stores are implement, you can use it to wrap the client you are using to the Store interface.
+
+```shell
+# wrap for github.com/coocood/freecache
+go get github.com/yikakia/cachalot/stores/freecache
+# wrap for github.com/redis/go-redis/v9
+go get github.com/yikakia/cachalot/stores/redis
+# wrap for github.com/dgraph-io/ristretto/v2
+go get github.com/yikakia/cachalot/stores/ristretto
+# wrap for github.com/valkey-io/valkey-go
+go get github.com/yikakia/cachalot/stores/valkey
+```
+
 ## Architecture
 
 The single-cache core architecture is divided into three layers:
