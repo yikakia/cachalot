@@ -51,12 +51,7 @@ go get github.com/yikakia/cachalot
 ## Quick Start (Single Cache)
 
 ```go
-builder, err := cachalot.NewBuilder[User]("user-cache", store)
-if err != nil {
-	panic(err)
-}
-
-cache, err := builder.
+cache, err := cachalot.NewBuilder[User]("user-cache", store).
 	WithCacheMissLoader(loadUser).
 	WithCacheMissDefaultWriteBackTTL(time.Minute).
 	Build()

@@ -42,12 +42,7 @@ flowchart LR
 ## 3. Builder 用法
 
 ```go
-builder, err := cachalot.NewBuilder[User]("user-cache", store)
-if err != nil {
-    panic(err)
-}
-
-c, err := builder.
+c, err := cachalot.NewBuilder[User]("user-cache", store).
     WithLogicExpireDefaultLogicTTL(30 * time.Second).
     WithLogicExpireLoader(loadUser).
     WithLogicExpireDefaultWriteBackTTL(time.Minute).

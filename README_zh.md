@@ -51,12 +51,7 @@ go get github.com/yikakia/cachalot
 ## 快速开始（单缓存）
 
 ```go
-builder, err := cachalot.NewBuilder[User]("user-cache", store)
-if err != nil {
-	panic(err)
-}
-
-cache, err := builder.
+cache, err := cachalot.NewBuilder[User]("user-cache", store).
 	WithCacheMissLoader(loadUser).
 	WithCacheMissDefaultWriteBackTTL(time.Minute).
 	Build()
@@ -67,7 +62,7 @@ if err != nil {
 u, err := cache.Get(context.Background(), "user-1")
 ```
 
-此时传入的 store 是对你常用缓存的包装，目前已经对这些库进行了封装，可以直接接入 cachealot 中进行使用
+此时传入的 store 是对你常用缓存的包装，目前已经对这些库进行了封装，可以直接接入 cachalot 中进行使用
 
 ```shell
 # wrap for github.com/coocood/freecache

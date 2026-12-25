@@ -40,12 +40,7 @@ flowchart LR
 ## 4. Builder 用法
 
 ```go
-builder, err := cachalot.NewBuilder[User]("user-cache", store)
-if err != nil {
-    panic(err)
-}
-
-c, err := builder.
+c, err := cachalot.NewBuilder[User]("user-cache", store).
     WithNotFoundFallback(func(key string) User {
         return User{ID: key, IsPlaceholder: true}
     }).

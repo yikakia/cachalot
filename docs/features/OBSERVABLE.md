@@ -77,8 +77,7 @@ telemetry.AddCustomFields(ctx, map[string]string{
 `Builder` 默认会注入 `decorator.NewObservableDecorator`（见根目录 `cache.go`），并使用 `WithLogger/WithMetrics` 指定实现。
 
 ```go
-builder, _ := cachalot.NewBuilder[User]("user-cache", store)
-c, err := builder.
+c, err := cachalot.NewBuilder[User]("user-cache", store).
     WithLogger(myLogger).
     WithMetrics(myMetrics).
     Build()
