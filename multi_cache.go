@@ -34,7 +34,7 @@ type MultiBuilder[T any] struct {
 //
 // FetchPolicy = multicache.FetchPolicySequential 顺序遍历 cache 获取，source 兜底 需要调用 MultiBuilder.WithLoader 提供回源函数
 // WriteBackCacheFilter = multicache.MissedCacheFilter 仅回源返回 cache.ErrNotFound 的 cache
-// WriteBackFn = multicache.WriteBackParallel[T](time.Minute) 并行写回，同步等待，写回的ttl为一分钟
+// WriteBackFn = multicache.WriteBackParallel[T](time.Hour) 并行写回，同步等待，写回的ttl为一小时
 // ErrorHandleMode = multicache.ErrorHandleTolerant 宽容模式 当 WriteBackFn 返回 err 时，仅记录日志
 func NewMultiBuilder[T any](name string, caches ...cache.Cache[T]) *MultiBuilder[T] {
 	mb := &MultiBuilder[T]{
@@ -48,7 +48,7 @@ func NewMultiBuilder[T any](name string, caches ...cache.Cache[T]) *MultiBuilder
 		cfg: multicache.Config[T]{
 			FetchPolicy:          multicache.FetchPolicySequential[T],
 			WriteBackCacheFilter: multicache.MissedCacheFilter[T],
-			WriteBackFn:          multicache.WriteBackParallel[T](time.Minute),
+			WriteBackFn:          multicache.WriteBackParallel[T](time.Hour),
 			ErrorHandleMode:      multicache.ErrorHandleTolerant,
 		},
 	}
