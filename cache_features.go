@@ -76,14 +76,17 @@ func (b *Builder[T]) WithLogicExpireLoader(fn decorator.LoaderFn[T]) *Builder[T]
 	return b
 }
 
-// WithCacheMissLoader 回源后写回缓存
-// 默认一小时过期 可调用 WithCacheMissDefaultWriteBackTTL 进行设置
+// WithCacheMissLoader 仅当 Get 和 GetWithTTL 返回的 err 可被断言为 cache.ErrNotFound 时调用的回源函数
+//
+// 默认用 singleflight 包装回源函数
+//
+// 默认回源成功后写回缓存设置为一小时过期 可调用 WithCacheMissDefaultWriteBackTTL 进行设置
 func (b *Builder[T]) WithCacheMissLoader(fn decorator.LoaderFn[T]) *Builder[T] {
 	b.features.missLoader.loadFn = fn
 	return b
 }
 
-// 如果不调用 WithCacheMissLoader 传入回源函数的话 此设置无效
+// 如果不调用 WithCacheMissLoader 传入回源函数的话 此设置无效 应大于等于0
 func (b *Builder[T]) WithCacheMissDefaultWriteBackTTL(d time.Duration) *Builder[T] {
 	b.features.missLoader.defaultWriteBackTTL = d
 	return b
