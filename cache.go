@@ -52,6 +52,13 @@ type features[T any] struct {
 	}
 }
 
+// NewBuilder
+//
+// 默认开启 singleflight ,对 Get 和 GetWithTTL 生效 可通过 Builder.WithSingleflight(false) 关闭
+//
+// 默认不开启逻辑过期功能，当调用 Builder.WithLogicExpireEnabled(true) 开启时，默认的逻辑过期时间为10min 物理过期时间为 1h。
+// 在调用 WithLogicExpireLoader WithLogicExpireBytesAdapter WithLogicExpireDefaultWriteBackTTL
+// WithLogicExpireDefaultLogicTTL 等对于逻辑过期功能设置的同时，也会开启逻辑过期的功能。没设置过的逻辑过期时间与物理过期时间都是上述的默认值
 func NewBuilder[T any](name string, store cache.Store, opts ...cache.Option[T]) (*Builder[T], error) {
 	if name == "" {
 		return nil, errors.New("cache name is required")

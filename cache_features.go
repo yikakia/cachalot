@@ -28,7 +28,7 @@ func (b *Builder[T]) WithLogicExpireEnabled(enabled bool) *Builder[T] {
 	return b
 }
 
-// 默认设置的逻辑过期时间
+// 设置默认的逻辑过期时间
 // 需要大于等于0
 func (b *Builder[T]) WithLogicExpireDefaultLogicTTL(d time.Duration) *Builder[T] {
 	b.features.logicExpire.enabled = true
@@ -68,6 +68,8 @@ func (b *Builder[T]) WithLogicExpireLoader(fn decorator.LoaderFn[T]) *Builder[T]
 	return b
 }
 
+// WithCacheMissLoader 回源后写回缓存
+// 默认一小时过期 可调用 WithCacheMissDefaultWriteBackTTL 进行设置
 func (b *Builder[T]) WithCacheMissLoader(fn decorator.LoaderFn[T]) *Builder[T] {
 	b.features.missLoader.loadFn = fn
 	return b
