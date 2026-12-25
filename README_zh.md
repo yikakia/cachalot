@@ -111,14 +111,33 @@ go get github.com/yikakia/cachalot/stores/valkey
 - `WithNotFoundFallback*`: 当底层的缓存返回了 cache.ErrNotFound 时，按照用户设定写入用户期望的空缓存，防止缓存穿透 
 - `WithLogger` / `WithMetrics`：接入观测能力。
 
+默认行为
+- 默认开启 singlefligh
+
+- 默认不开启逻辑过期功能（LogicExpire)，当开启逻辑过期时，相关的默认值：
+    - 逻辑过期时间：十分钟
+    - 物理过期时间：一小时
+
+- 默认不开启缓存失效回源功能（CacheMiss），当开启时，相关的默认值：
+    - 回源后写回缓存过期时间：一小时
+
+- 默认不开启放缓存穿透功能，当开启时，相关的默认值：
+    - 兜底占位值写回缓存过期时间：一小时
+
 #### 多级缓存 Builder：`NewMultiBuilder`
 
 常用能力：
 
-- `WithLoader`：所有层都 miss 时的回源函数（默认对同 key 启用 singleflight，可通过 `WithSingleflight(false)` 关闭）。
+- `WithLoader`：所有缓存都 miss 时的回源函数（默认用 singleflight 包装回源函数，可通过 `WithSingleflight(false)` 关闭），一般而言使用多级缓存的回源的话，可以不用在单级缓存的创建中单独设置回源函数（Builder.WithCacheMissLoader）
 - `WithFetchPolicy`：自定义多级缓存的探测顺序与加载策略。
 - `WithWriteBack` / `WithWriteBackFilter`：自定义回写行为和目标层过滤规则。
 - `WithErrorHandling`：控制回写失败时的 strict / tolerant 策略。
+
+默认行为
+- 默认顺序遍历 cache 获取缓存值，此默认策略需要用户通过 WithLoader 配置回源函数兜底返回数据
+- 默认仅筛选上一步中返回 cache.ErrNotFound 的 cache 用于写入缓存值
+- 默认对需要写入缓存值的cache并行写回，同步等待，写回的过期时间为一小时
+- 默认在写回缓存失败时仅记录日志、返回获取的缓存值，不对调用 Get 的调用方返回错误
 
 ### core（高级编排）
 
