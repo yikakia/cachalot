@@ -31,11 +31,8 @@ func main() {
 	store := store_ristretto.New(client, store_ristretto.WithStoreName("codec-ristretto"))
 
 	jsonCodec := codec.JSONCodec{}
-	builder, err := cachalot.NewBuilder[User]("user-cache", store)
-	if err != nil {
-		panic(err)
-	}
-	cache, err := builder.
+
+	cache, err := cachalot.NewBuilder[User]("user-cache", store).
 		WithCodec(jsonCodec).
 		Build()
 	if err != nil {

@@ -26,11 +26,7 @@ func main() {
 	}
 	store := store_ristretto.New(client, store_ristretto.WithStoreName("basic-ristretto"))
 
-	builder, err := cachalot.NewBuilder[string]("basic-cache", store)
-	if err != nil {
-		panic(err)
-	}
-	c, err := builder.Build()
+	c, err := cachalot.NewBuilder[string]("basic-cache", store).Build()
 	if err != nil {
 		panic(err)
 	}

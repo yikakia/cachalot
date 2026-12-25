@@ -88,11 +88,8 @@ func main() {
 	}
 
 	cacheKey := "profile:101"
-	builder, err := cachalot.NewBuilder[UserProfile]("remote-byte-path", store)
-	if err != nil {
-		panic(err)
-	}
-	c, err := builder.
+
+	c, err := cachalot.NewBuilder[UserProfile]("remote-byte-path", store).
 		WithSingleflight(true).
 		WithCodec(jsonCodec).
 		WithCompression(gzipCodec).

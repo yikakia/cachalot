@@ -23,11 +23,8 @@ func newL1Cache() cache.Cache[string] {
 		panic(err)
 	}
 	store := store_ristretto.New(client, store_ristretto.WithStoreName("L1-ristretto"))
-	builder, err := cachalot.NewBuilder[string]("L1-cache", store)
-	if err != nil {
-		panic(err)
-	}
-	c, err := builder.Build()
+
+	c, err := cachalot.NewBuilder[string]("L1-cache", store).Build()
 	if err != nil {
 		panic(err)
 	}
@@ -38,11 +35,8 @@ func newL1Cache() cache.Cache[string] {
 // every call will delay 80*time.Millisecond
 func newL2Cache() cache.Cache[string] {
 	store := NewSlowMapStore("L2-slow-map", 80*time.Millisecond)
-	builder, err := cachalot.NewBuilder[string]("L2-cache", store)
-	if err != nil {
-		panic(err)
-	}
-	c, err := builder.Build()
+
+	c, err := cachalot.NewBuilder[string]("L2-cache", store).Build()
 	if err != nil {
 		panic(err)
 	}

@@ -28,11 +28,7 @@ func main() {
 	logger := &consoleLogger{}
 	metrics := newStatsMetrics()
 
-	builder, err := cachalot.NewBuilder[string]("obs-cache", store)
-	if err != nil {
-		panic(err)
-	}
-	cache, err := builder.
+	cache, err := cachalot.NewBuilder[string]("obs-cache", store).
 		WithLogger(logger).
 		WithMetrics(metrics).
 		Build()

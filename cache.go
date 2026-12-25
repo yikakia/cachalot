@@ -59,13 +59,7 @@ type features[T any] struct {
 // 默认不开启逻辑过期功能，当调用 Builder.WithLogicExpireEnabled(true) 开启时，默认的逻辑过期时间为10min 物理过期时间为 1h。
 // 在调用 WithLogicExpireLoader WithLogicExpireBytesAdapter WithLogicExpireDefaultWriteBackTTL
 // WithLogicExpireDefaultLogicTTL 等对于逻辑过期功能设置的同时，也会开启逻辑过期的功能。没设置过的逻辑过期时间与物理过期时间都是上述的默认值
-func NewBuilder[T any](name string, store cache.Store, opts ...cache.Option[T]) (*Builder[T], error) {
-	if name == "" {
-		return nil, errors.New("cache name is required")
-	}
-	if store == nil {
-		return nil, errors.New("cache store is required")
-	}
+func NewBuilder[T any](name string, store cache.Store, opts ...cache.Option[T]) *Builder[T] {
 
 	b := &Builder[T]{
 		cacheName: name,
@@ -84,6 +78,15 @@ func NewBuilder[T any](name string, store cache.Store, opts ...cache.Option[T]) 
 		options: opts,
 	}
 
+	if name == "" {
+		b.appendErr(errors.New("cache name is required"))
+		return b
+	}
+	if store == nil {
+		b.appendErr(errors.New("cache store is required"))
+		return b
+	}
+
 	b.features.logicExpire.defaultLogicTTL = 10 * time.Minute
 	b.features.logicExpire.defaultWriteBackTTL = time.Hour
 
@@ -91,7 +94,7 @@ func NewBuilder[T any](name string, store cache.Store, opts ...cache.Option[T]) 
 
 	b.features.notFoundFallback.defaultWriteBackTTL = time.Hour
 
-	return b, nil
+	return b
 }
 
 type Builder[T any] struct {

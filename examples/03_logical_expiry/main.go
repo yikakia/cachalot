@@ -37,11 +37,7 @@ func main() {
 		return v, nil
 	}
 
-	builder, err := cachalot.NewBuilder[string]("logic-expire-cache", store)
-	if err != nil {
-		panic(err)
-	}
-	cache, err := builder.
+	cache, err := cachalot.NewBuilder[string]("logic-expire-cache", store).
 		WithLogicExpireDefaultLogicTTL(8 * minute).
 		WithLogicExpireDefaultWriteBackTTL(10 * minute).
 		WithLogicExpireLoader(loadFn).

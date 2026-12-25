@@ -15,14 +15,14 @@ import (
 )
 
 func TestNewBuilderValidation(t *testing.T) {
-	_, err := NewBuilder[string]("", nil)
+	_, err := NewBuilder[string]("", nil).Build()
 	require.Error(t, err)
 
 	ctrl := gomock.NewController(t)
 
 	store := mocks.NewMockStore(ctrl)
-
-	_, err = NewBuilder[string]("cache", store)
+	store.EXPECT().StoreName().Return("imstore").AnyTimes()
+	_, err = NewBuilder[string]("cache", store).Build()
 	require.NoError(t, err)
 }
 
@@ -35,10 +35,8 @@ func TestBuilderBuildAndDelegateToStore(t *testing.T) {
 	store.EXPECT().Set(gomock.Any(), "k", "v", time.Minute).Return(nil)
 	store.EXPECT().Get(gomock.Any(), "k").Return("v", nil)
 
-	builder, err := NewBuilder[string]("single-cache", store)
-	require.NoError(t, err)
-
-	c, err := builder.Build()
+	c, err := NewBuilder[string]("single-cache", store).
+		Build()
 	require.NoError(t, err)
 
 	require.NoError(t, c.Set(ctx, "k", "v", time.Minute))
@@ -51,12 +49,11 @@ func TestBuilderRejectsNegativeLogicTTL(t *testing.T) {
 	ctrl := gomock.NewController(t)
 
 	store := mocks.NewMockStore(ctrl)
-	builder, err := NewBuilder[string]("single-cache", store)
-	require.NoError(t, err)
-
-	_, err = builder.WithLogicExpireDefaultLogicTTL(-time.Second).Build()
+	_, err := NewBuilder[string]("single-cache", store).
+		WithLogicExpireDefaultLogicTTL(-time.Second).
+		Build()
 	require.Error(t, err)
-	require.Contains(t, err.Error(), "logicExpireDefaultLogicTTL")
+	require.Contains(t, err.Error(), "logicExpire.defaultLogicTTL require >= 0 but got:")
 }
 
 func TestBuilderCompressionWithBytesWithoutCodec(t *testing.T) {
@@ -83,9 +80,9 @@ func TestBuilderCompressionWithBytesWithoutCodec(t *testing.T) {
 		},
 	)
 
-	builder, err := NewBuilder[[]byte]("compress-bytes", store)
-	require.NoError(t, err)
-	c, err := builder.WithCompression(compress.GzipCompression{}).Build()
+	c, err := NewBuilder[[]byte]("compress-bytes", store).
+		WithCompression(compress.GzipCompression{}).
+		Build()
 	require.NoError(t, err)
 
 	require.NoError(t, c.Set(ctx, "k", plain, time.Minute))
@@ -124,9 +121,7 @@ func TestBuilderCompressionWithCodec(t *testing.T) {
 		},
 	)
 
-	builder, err := NewBuilder[payload]("compress-object", store)
-	require.NoError(t, err)
-	c, err := builder.
+	c, err := NewBuilder[payload]("compress-object", store).
 		WithCodec(codec.JSONCodec{}).
 		WithCompression(compress.GzipCompression{}).
 		Build()
@@ -160,9 +155,7 @@ func TestBuilderLogicExpireWithCodecAndCompression(t *testing.T) {
 		},
 	)
 
-	builder, err := NewBuilder[string]("logic-codec-compress", store)
-	require.NoError(t, err)
-	c, err := builder.
+	c, err := NewBuilder[string]("logic-codec-compress", store).
 		WithLogicExpireEnabled(true).
 		WithCodec(codec.JSONCodec{}).
 		WithCompression(compress.GzipCompression{}).
@@ -198,9 +191,7 @@ func TestBuilderLogicExpireWithBytesAndCompressionWithoutCodec(t *testing.T) {
 		},
 	)
 
-	builder, err := NewBuilder[[]byte]("logic-bytes-compress", store)
-	require.NoError(t, err)
-	c, err := builder.
+	c, err := NewBuilder[[]byte]("logic-bytes-compress", store).
 		WithLogicExpireEnabled(true).
 		WithLogicExpireBytesAdapter(true).
 		WithCompression(compress.GzipCompression{}).
@@ -220,9 +211,7 @@ func TestBuilderLogicExpireWithBytesAndCompressionWithoutExplicitBytesAdapterSho
 
 	store := mocks.NewMockStore(ctrl)
 
-	builder, err := NewBuilder[[]byte]("logic-bytes-compress-no-explicit-adapter", store)
-	require.NoError(t, err)
-	_, err = builder.
+	_, err := NewBuilder[[]byte]("logic-bytes-compress-no-explicit-adapter", store).
 		WithLogicExpireEnabled(true).
 		WithCompression(compress.GzipCompression{}).
 		Build()
@@ -235,9 +224,9 @@ func TestBuilderCompressionWithoutAdapterShouldFail(t *testing.T) {
 
 	store := mocks.NewMockStore(ctrl)
 
-	builder, err := NewBuilder[string]("compress-no-adapter", store)
-	require.NoError(t, err)
-	_, err = builder.WithCompression(compress.GzipCompression{}).Build()
+	_, err := NewBuilder[string]("compress-no-adapter", store).
+		WithCompression(compress.GzipCompression{}).
+		Build()
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "no adapter configured")
 }
@@ -264,9 +253,7 @@ func TestBuilderCompressionWithCustomTypeAdapter(t *testing.T) {
 		},
 	)
 
-	builder, err := NewBuilder[string]("compress-custom-adapter", store)
-	require.NoError(t, err)
-	c, err := builder.
+	c, err := NewBuilder[string]("compress-custom-adapter", store).
 		WithTypeAdapter(func(next cache.Cache[[]byte], _ *telemetry.Observable) (cache.Cache[string], error) {
 			return &stringByteAdapter{Cache: next}, nil
 		}).
@@ -285,9 +272,7 @@ func TestBuilderWithFactoryConflictWithStagedFeatures(t *testing.T) {
 
 	store := mocks.NewMockStore(ctrl)
 
-	builder, err := NewBuilder[string]("factory-conflict", store)
-	require.NoError(t, err)
-	_, err = builder.
+	_, err := NewBuilder[string]("factory-conflict", store).
 		WithFactory(func(store cache.Store, _ *telemetry.Observable) (cache.Cache[string], error) {
 			return cache.NewBaseCache[string](store), nil
 		}).
