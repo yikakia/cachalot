@@ -1,7 +1,6 @@
 package cachalot
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/yikakia/cachalot/core/cache"
@@ -41,9 +40,6 @@ func (b *Builder[T]) WithLogicExpireEnabled(enabled bool) *Builder[T] {
 func (b *Builder[T]) WithLogicExpireDefaultLogicTTL(d time.Duration) *Builder[T] {
 	b.features.logicExpire.enabled = true
 	b.features.logicExpire.defaultLogicTTL = d
-	if d < 0 {
-		b.appendErr(fmt.Errorf("logicExpireDefaultLogicTTL must >= 0, but got %v", d))
-	}
 	return b
 }
 
@@ -51,9 +47,6 @@ func (b *Builder[T]) WithLogicExpireDefaultLogicTTL(d time.Duration) *Builder[T]
 func (b *Builder[T]) WithLogicExpireDefaultWriteBackTTL(d time.Duration) *Builder[T] {
 	b.features.logicExpire.enabled = true
 	b.features.logicExpire.defaultWriteBackTTL = d
-	if d < 0 {
-		b.appendErr(fmt.Errorf("logicExpireDefaultWriteBackTTL must >= 0, but got: %v", d))
-	}
 	return b
 }
 
