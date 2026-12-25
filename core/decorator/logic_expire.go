@@ -10,7 +10,8 @@ import (
 
 var _ cache.Cache[any] = (*LogicTTLDecorator[any])(nil)
 
-type LogicTTLMetrics interface {
+// TODO impl
+type logicTTLMetrics interface {
 	RecordLogicExpire(ctx context.Context)
 }
 
@@ -33,7 +34,7 @@ func NewLogicTTLDecorator[T any](config LogicTTLDecoratorConfig[T]) (*LogicTTLDe
 		loadFn:          config.LoadFn,
 		writeBackTTL:    config.WriteBackTTL,
 	}
-	if ttlMetrics, ok := config.Observer.Metrics.(LogicTTLMetrics); ok {
+	if ttlMetrics, ok := config.Observer.Metrics.(logicTTLMetrics); ok {
 		l.logicExpireMetrics = ttlMetrics.RecordLogicExpire
 	}
 

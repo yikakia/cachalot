@@ -22,14 +22,22 @@ func (b *Builder[T]) WithCodec(codec codec.Codec) *Builder[T] {
 	return b
 }
 
-// 开启逻辑过期功能
+// WithLogicExpireEnabled 开启逻辑过期功能
+//
+// 当业务接受缓存有一定的不新鲜时间时，可以在返回逻辑过期缓存的同时，异步地更新缓存，获得数据更新速度、响应时间、回源次数之间的平衡。
+//
+// 默认的逻辑过期时间为十分钟，当需要回源时，应调用 WithLogicExpireLoader 进行设置，如果不设置或是设为nil，则表现与关闭逻辑过期功能相同
+//
+// 开启后 GetWithTTL 返回的ttl为物理过期时间，Set 中传入的 ttl 也是设置的物理过期时间，当逻辑过期时间>物理过期时间时也是如此。
+//
+// 使用场景：对数据一致性要求不高，需要缓存减少回源的情况
+// TODO: 开启逻辑过期却不需要回源的场景：Metrics 观察线上的逻辑过期情况，后续应实现Metrics观测的方案
 func (b *Builder[T]) WithLogicExpireEnabled(enabled bool) *Builder[T] {
 	b.features.logicExpire.enabled = enabled
 	return b
 }
 
-// 设置默认的逻辑过期时间
-// 需要大于等于0
+// WithLogicExpireDefaultLogicTTL 设置默认的逻辑过期时间 需要大于等于0
 func (b *Builder[T]) WithLogicExpireDefaultLogicTTL(d time.Duration) *Builder[T] {
 	b.features.logicExpire.enabled = true
 	b.features.logicExpire.defaultLogicTTL = d
@@ -39,8 +47,7 @@ func (b *Builder[T]) WithLogicExpireDefaultLogicTTL(d time.Duration) *Builder[T]
 	return b
 }
 
-// 逻辑过期回源后，回写时的物理过期时间
-// 需要大于等于0
+// WithLogicExpireDefaultWriteBackTTL 逻辑过期回源后，回写时的物理过期时间 需要大于等于0
 func (b *Builder[T]) WithLogicExpireDefaultWriteBackTTL(d time.Duration) *Builder[T] {
 	b.features.logicExpire.enabled = true
 	b.features.logicExpire.defaultWriteBackTTL = d
@@ -50,7 +57,7 @@ func (b *Builder[T]) WithLogicExpireDefaultWriteBackTTL(d time.Duration) *Builde
 	return b
 }
 
-// 如果 T = []byte，是否启用内置的 LogicTTLBytesAdapter 适配器
+// WithLogicExpireBytesAdapter 如果 T = []byte，是否启用内置的 LogicTTLBytesAdapter 适配器
 //
 // 启用后会在逻辑过期功能的基础上，自动将 LogicTTLValue[[]byte] 编码为 []byte 存储，格式为 [8-byte little-endian UnixNano expireAt][raw payload]
 // 使用场景: 源数据是 []byte 使用了压缩功能，同时还想使用逻辑过期的功能，可以启用这个适配器，避免引入 codec 包和额外的编码开销。
@@ -62,6 +69,7 @@ func (b *Builder[T]) WithLogicExpireBytesAdapter(enable bool) *Builder[T] {
 	return b
 }
 
+// WithLogicExpireLoader 仅供逻辑过期时调用的回源函数，用于在物理缓存过期前回源 会通过 singleflight 进行包装
 func (b *Builder[T]) WithLogicExpireLoader(fn decorator.LoaderFn[T]) *Builder[T] {
 	b.features.logicExpire.enabled = true
 	b.features.logicExpire.loadFn = fn

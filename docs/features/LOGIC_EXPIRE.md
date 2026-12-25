@@ -77,7 +77,7 @@ c, err := builder.
 - `defaultLogicTTL=0` 时，`ExpireAt` 为零值，表示逻辑上永不过期。
 - 如果使用了 `WithLogicExpireBytesAdapter`，内置支持是将过期时间编码为八个字节，写入字节数组的头部，如果对 value 大小有严格限制，则不应使用此内置支持或开启此功能
 
-## 7. 指标扩展点
+## (TODO 此章节未完成) 7. 指标扩展点 
 
 如果你的 `Metrics` 还实现了：
 
