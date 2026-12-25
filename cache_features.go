@@ -81,14 +81,16 @@ func (b *Builder[T]) WithCacheMissDefaultWriteBackTTL(d time.Duration) *Builder[
 	return b
 }
 
-// WithNilCacheFn 启用防缓存击穿功能
-func (b *Builder[T]) WithNilCacheFn(fn decorator.ProtectionFn[T]) *Builder[T] {
-	b.features.nilCache.protectionFn = fn
+// WithNotFoundFallback 启用防缓存穿透功能 默认将传入的 fn 生成的兜底占位值缓存一小时
+// 如果传入的 fn 为 nil 则等于关闭此功能
+func (b *Builder[T]) WithNotFoundFallback(fn decorator.FallbackFn[T]) *Builder[T] {
+	b.features.notFoundFallback.fallbackFn = fn
 	return b
 }
 
-func (b *Builder[T]) WithNilCacheWriteBackTTL(ttl time.Duration) *Builder[T] {
-	b.features.nilCache.defaultWriteBackTTL = ttl
+// WithNotFoundFallbackWriteBackTTL 默认的兜底占位值缓存时间为一小时，传入的ttl应大于等于0 对应的时间会透传给 Cache.Set
+func (b *Builder[T]) WithNotFoundFallbackWriteBackTTL(ttl time.Duration) *Builder[T] {
+	b.features.notFoundFallback.defaultWriteBackTTL = ttl
 	return b
 }
 

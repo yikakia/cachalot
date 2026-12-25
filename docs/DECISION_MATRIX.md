@@ -8,7 +8,7 @@
 | **分布式大对象** | `redis` / `valkey` | `JSON/Protobuf` + `Zstd/Gzip` | `Singleflight` + `Loader` | 远端存储必须字节化；压缩可大幅减少网络 IO 和存储成本。 |
 | **读多写少热点数据** | `L1 (Ristretto) + L2 (Redis)` | `L2: Codec` | `FetchPolicy` + `WriteBack` | 多级缓存平衡了延迟与容量；回写策略确保 L1 快速预热。 |
 | **高并发防击穿 (热点刷新)** | 任意 | 无或根据存储决定 | `LogicExpire` + `Singleflight` | 利用逻辑过期 (SWB) 彻底消除物理过期瞬间的请求毛刺。 |
-| **缓存穿透防护** | 任意 | 无 | `NilCache` | 缓存空结果，防止无效请求持续压垮数据库。 |
+| **缓存穿透防护** | 任意 | 无 | `NotFoundFallback` | 缓存空结果，防止无效请求持续压垮数据库。 |
 
 ## 选择建议
 

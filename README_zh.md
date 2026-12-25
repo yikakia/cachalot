@@ -11,8 +11,8 @@
 
 ## 项目定位
 
-`cachalot` 是一个基于 Go 泛型的缓存库，核心目标是把 m 种缓存实现与 n 种缓存使用模式的组合复杂度，从 **O(m*n)** 降到 **O(m+n)**。
-它不是某个具体缓存系统，而是把常见缓存模式抽象成可复用、可组合的能力。
+`cachalot` 是一个基于 Go 泛型的缓存库，核心目标是把 m 种缓存实现与 n 种缓存使用模式的组合复杂度，从 **O(m*n)** 降到 **O(m+n)**, 把常见缓存
+模式抽象成可复用、可组合的能力。
 
 ## 当前状态
 
@@ -27,7 +27,7 @@
 
 ## 与 eko/gocache 的对比
 
-`cachalot` 与 `eko/gocache` 一样都关注“统一缓存访问”，但定位略有不同：
+`cachalot` 与 `eko/gocache` 一样都关注“统一缓存访问及使用模式”，但定位略有不同：
 
 - `eko/gocache` 更强调统一门面和现成适配，快速接入成本低。
 - `cachalot` 更强调结构化分层，把能力明确拆成 `Store`、`Factory`、`Decorator` 三层。
@@ -36,11 +36,11 @@
 
 ## 特性
 
-- 单级缓存（Single Cache），支持可插拔 `Store`。
+- 单级缓存（Single Cache），支持可插拔替换的 `Store`。
 - 多级缓存（Multi Cache），支持可配置 fetch / write-back 策略。
 - 基于 decorator 的能力编排（codec、压缩、逻辑过期、singleflight、miss loader）。
 - 统一观测能力（metrics + logger）。
-- 同时提供 Builder 高层 API（开箱即用）与 core 低层 API（精细编排）。
+- 同时提供 Builder 模式的高层 API（开箱即用）与 core 低层 API（精细编排）。
 
 ## 安装
 
@@ -65,6 +65,19 @@ if err != nil {
 }
 
 u, err := cache.Get(context.Background(), "user-1")
+```
+
+此时传入的 store 是对你常用缓存的包装，目前已经对这些库进行了封装，可以直接接入 cachealot 中进行使用
+
+```shell
+# wrap for github.com/coocood/freecache
+go get github.com/yikakia/cachalot/stores/freecache
+# wrap for github.com/redis/go-redis/v9
+go get github.com/yikakia/cachalot/stores/redis
+# wrap for github.com/dgraph-io/ristretto/v2
+go get github.com/yikakia/cachalot/stores/ristretto
+# wrap for github.com/valkey-io/valkey-go
+go get github.com/yikakia/cachalot/stores/valkey
 ```
 
 ## 运行示例
@@ -95,6 +108,7 @@ u, err := cache.Get(context.Background(), "user-1")
 - `WithCodec`：面向字节型存储的编解码。
 - `WithCompression`：字节阶段压缩/解压。
 - `WithLogicExpire*`：逻辑过期（stale-while-revalidate）。
+- `WithNotFoundFallback*`: 当底层的缓存返回了 cache.ErrNotFound 时，按照用户设定写入用户期望的空缓存，防止缓存穿透 
 - `WithLogger` / `WithMetrics`：接入观测能力。
 
 #### 多级缓存 Builder：`NewMultiBuilder`

@@ -44,10 +44,10 @@ type features[T any] struct {
 		defaultWriteBackTTL time.Duration
 	}
 
-	// 防缓存击穿功能配置
-	nilCache struct {
-		protectionFn decorator.ProtectionFn[T]
-		// 防护值写回缓存时的TTL 默认一小时
+	// 防缓存穿透功能配置
+	notFoundFallback struct {
+		fallbackFn decorator.FallbackFn[T]
+		// 兜底占位值写回缓存时的TTL 默认一小时
 		defaultWriteBackTTL time.Duration
 	}
 }
@@ -89,7 +89,7 @@ func NewBuilder[T any](name string, store cache.Store, opts ...cache.Option[T]) 
 
 	b.features.missLoader.defaultWriteBackTTL = time.Hour
 
-	b.features.nilCache.defaultWriteBackTTL = time.Hour
+	b.features.notFoundFallback.defaultWriteBackTTL = time.Hour
 
 	return b, nil
 }
@@ -118,6 +118,9 @@ type Builder[T any] struct {
 }
 
 func (b *Builder[T]) Build() (cache.Cache[T], error) {
+	if b.err != nil {
+		return nil, b.err
+	}
 	b.compileStages()
 	b.decorateCacheMissedLoader()
 	b.decoratePenetrationProtection()
@@ -143,20 +146,20 @@ func (b *Builder[T]) Build() (cache.Cache[T], error) {
 	return c, nil
 }
 
-// 在 missedLoader 装饰器之后注入防缓存击穿装饰器
+// 在 missedLoader 装饰器之后注入防缓存穿透装饰器
 func (b *Builder[T]) decoratePenetrationProtection() {
-	if b.features.nilCache.protectionFn == nil {
+	if b.features.notFoundFallback.fallbackFn == nil {
 		return
 	}
-	writeBackTTL := b.features.nilCache.defaultWriteBackTTL
+	writeBackTTL := b.features.notFoundFallback.defaultWriteBackTTL
 	if writeBackTTL < 0 {
-		b.appendErr(fmt.Errorf("nilCache.writeBackTTL require >= 0, but got: %v", writeBackTTL))
+		b.appendErr(fmt.Errorf("notFoundFallback.writeBackTTL require >= 0, but got: %v", writeBackTTL))
 		return
 	}
 	b.decorators = append(b.decorators, cache.WithDecorator(func(c cache.Cache[T], ob *telemetry.Observable) (cache.Cache[T], error) {
-		return decorator.NewNilCacheDecorator(decorator.NilCacheConfig[T]{
+		return decorator.NewNotFoundFallbackDecorator(decorator.NotFoundFallbackConfig[T]{
 			Cache:        c,
-			ProtectionFn: b.features.nilCache.protectionFn,
+			FallbackFn:   b.features.notFoundFallback.fallbackFn,
 			WriteBackTTL: writeBackTTL,
 			Observer:     ob,
 		}), nil

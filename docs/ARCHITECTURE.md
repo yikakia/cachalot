@@ -7,7 +7,7 @@
 ```mermaid
 flowchart LR
     A[业务调用 Cache Get/Set/GetWithTTL/Delete/Clear]
-    B[Behavior Decorator 链  miss loader / nil cache / singleflight / custom]
+    B[Behavior Decorator 链  miss loader / notfoundfallback / singleflight / custom]
     C[Typed Feature 逻辑层  logic-expire]
     E[Byte Stage  codec / compression / byte-transform]
     D[Store  redis / ristretto / custom]
@@ -112,7 +112,7 @@ type Metrics interface {
    - 应用 `ByteTransform` 链（如 compression）。
    - 连接 `TypeAdapter`（`T <-> []byte`）。
    - 应用 typed feature（logic-expire）。
-2. 追加 behavior decorators：miss-loader -> nil-cache -> singleflight。
+2. 追加 behavior decorators：miss-loader -> notfoundfallback -> singleflight。
 3. 调用 `cache.New(...)`，按 Option 顺序注入：
    - `WithObservable(...)`
    - `factory`

@@ -1,6 +1,6 @@
-# Nil Cache（防缓存击穿）
+# NotFound Fallback（防缓存穿透）
 
-`NilCacheDecorator` 用于在缓存未命中时写入“防护值”，减少同类不存在 key 持续穿透到下游。
+`NotFoundFallbackDecorator` 用于在缓存未命中时写入“防护值”，减少同类不存在 key 持续穿透到下游。
 
 ## 1. 适用场景
 
@@ -10,11 +10,11 @@
 ## 2. 核心接口
 
 ```go
-// core/decorator/nil_cache.go
-type ProtectionFn[T any] func(key string) T
+// core/decorator/not_found_fallback.go
+type FallbackFn[T any] func(key string) T
 ```
 
-- 当 `ErrNotFound` 时，调用 `ProtectionFn` 生成占位值并写回缓存。
+- 当 `ErrNotFound` 时，调用 `FallbackFn` 生成占位值并写回缓存。
 
 ## 3. 执行链路
 
@@ -24,9 +24,9 @@ flowchart LR
     B[inner cache.Get]
     C{ErrNotFound?}
     D[返回命中值/原错误]
-    E["ProtectionFn(key)"]
-    F["Set(protectionValue, writeBackTTL)"]
-    G[返回 protectionValue]
+    E["FallbackFn(key)"]
+    F["Set(fallbackValue, writeBackTTL)"]
+    G[返回 fallbackValue]
 
     A --> B --> C
     C -- 否 --> D
@@ -46,23 +46,23 @@ if err != nil {
 }
 
 c, err := builder.
-    WithNilCacheFn(func(key string) User {
+    WithNotFoundFallback(func(key string) User {
         return User{ID: key, IsPlaceholder: true}
     }).
-    WithNilCacheWriteBackTTL(30 * time.Second).
+    WithNotFoundFallbackWriteBackTTL(30 * time.Second).
     Build()
 ```
 
 默认值（`NewBuilder`）：
 
-- `nilCache.defaultWriteBackTTL = 1 * time.Hour`
+- `notFoundFallback.defaultWriteBackTTL = 1 * time.Hour`
 
 ## 5. 和其他特性的顺序
 
 Builder 中的默认顺序是：
 
 1. `MissedLoaderDecorator`（如果配置）
-2. `NilCacheDecorator`（如果配置）
+2. `NotFoundFallbackDecorator`（如果配置）
 3. `SingleflightDecorator`（默认开启）
 
 这意味着：
@@ -75,4 +75,4 @@ Builder 中的默认顺序是：
 - `ProtectionFn` 的返回值应能被业务识别为占位值，避免误当成真实数据。
 - `writeBackTTL` 不宜过长，否则占位值可能长期污染读路径。
 - `writeBackTTL < 0` 会在 Builder 校验时报错。
-- 该特性主要解决“击穿/穿透流量放大”，不解决数据一致性问题。
+- 该特性主要解决“穿透流量放大”，不解决数据一致性问题。

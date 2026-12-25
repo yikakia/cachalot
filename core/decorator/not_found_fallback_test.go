@@ -13,7 +13,7 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-func TestNilCacheDecorator_Get(t *testing.T) {
+func TestNotFoundFallbackDecorator_Get(t *testing.T) {
 	ctx := context.Background()
 	key := "test-key"
 	val := "test-val"
@@ -23,7 +23,7 @@ func TestNilCacheDecorator_Get(t *testing.T) {
 		ctrl := gomock.NewController(t)
 		mockCache := mocks.NewMockCache[string](ctrl)
 		mockCache.EXPECT().Get(gomock.Any(), gomock.Eq(key)).Return(val, nil)
-		d := decorator.NewNilCacheDecorator(decorator.NilCacheConfig[string]{
+		d := decorator.NewNotFoundFallbackDecorator(decorator.NotFoundFallbackConfig[string]{
 			Cache: mockCache,
 		})
 
@@ -39,9 +39,9 @@ func TestNilCacheDecorator_Get(t *testing.T) {
 		// when miss will call set
 		mockCache.EXPECT().Set(gomock.Any(), gomock.Eq(key), gomock.Eq(val), gomock.Eq(ttl)).Return(nil)
 
-		d := decorator.NewNilCacheDecorator(decorator.NilCacheConfig[string]{
+		d := decorator.NewNotFoundFallbackDecorator(decorator.NotFoundFallbackConfig[string]{
 			Cache: mockCache,
-			ProtectionFn: func(_key string) string {
+			FallbackFn: func(_key string) string {
 				require.Equal(t, key, _key)
 				return val
 			},
@@ -58,7 +58,7 @@ func TestNilCacheDecorator_Get(t *testing.T) {
 		mockCache := mocks.NewMockCache[string](ctrl)
 		mockCache.EXPECT().Get(gomock.Any(), gomock.Eq(key)).Return("", cache.ErrNotFound)
 
-		d := decorator.NewNilCacheDecorator(decorator.NilCacheConfig[string]{
+		d := decorator.NewNotFoundFallbackDecorator(decorator.NotFoundFallbackConfig[string]{
 			Cache: mockCache,
 		})
 		_, err := d.Get(ctx, key)
