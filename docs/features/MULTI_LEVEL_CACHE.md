@@ -72,7 +72,7 @@ const (
 
 - `FetchPolicy = multicache.FetchPolicySequential[T]`
 - `WriteBackCacheFilter = multicache.MissedCacheFilter[T]`
-- `WriteBackFn = multicache.WriteBackParallel[T](time.Minute)`
+- `WriteBackFn = multicache.WriteBackParallel[T](time.Hour)`
 - `ErrorHandleMode = multicache.ErrorHandleTolerant`
 - `singleflight loader = true`
 - `metrics = telemetry.NoopMetrics()`

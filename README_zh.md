@@ -103,11 +103,11 @@ go get github.com/yikakia/cachalot/stores/valkey
 - `WithCodec`：面向字节型存储的编解码。
 - `WithCompression`：字节阶段压缩/解压。
 - `WithLogicExpire*`：逻辑过期（stale-while-revalidate）。
-- `WithNotFoundFallback*`: 当底层的缓存返回了 cache.ErrNotFound 时，按照用户设定写入用户期望的空缓存，防止缓存穿透 
+- `WithNotFoundFallback*`: 当底层的缓存返回了 cache.ErrNotFound 时，按照用户设定写入用户期望的兜底占位值／回退值，防止缓存穿透 
 - `WithLogger` / `WithMetrics`：接入观测能力。
 
 默认行为
-- 默认开启 singlefligh
+- 默认开启 singleflight
 
 - 默认不开启逻辑过期功能（LogicExpire)，当开启逻辑过期时，相关的默认值：
     - 逻辑过期时间：十分钟
@@ -116,9 +116,9 @@ go get github.com/yikakia/cachalot/stores/valkey
 - 默认不开启缓存失效回源功能（CacheMiss），当开启时，相关的默认值：
     - 回源后写回缓存过期时间：一小时
 
-- 默认不开启放缓存穿透功能，当开启时，相关的默认值：
+- 默认不开启防缓存穿透功能，当开启时，相关的默认值：
     - 兜底占位值写回缓存过期时间：一小时
-
+- 当调用 Set 时，如果 TTL = 0，则说明此key永不过期，此约束与 cache.Store 接口的约束相符
 #### 多级缓存 Builder：`NewMultiBuilder`
 
 常用能力：

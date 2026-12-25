@@ -62,12 +62,12 @@ Builder 中的默认顺序是：
 
 这意味着：
 
-- 有 miss-loader 时，`ErrNotFound` 往往先被 loader 处理并回写，nil-cache 只处理 loader 仍 miss 的情况。
+- 有 missLoader 时，`ErrNotFound` 往往先被 loader 处理并回写，NotFoundFallbackDecorator 只处理 loader 仍 miss 的情况。
 - Singleflight 在外层，可减少同 key 并发触发防护写回。
 
 ## 6. 注意事项
 
-- `ProtectionFn` 的返回值应能被业务识别为占位值，避免误当成真实数据。
+- `FallbackFn` 的返回值应能被业务识别为占位值，避免误当成真实数据。
 - `writeBackTTL` 不宜过长，否则占位值可能长期污染读路径。
 - `writeBackTTL < 0` 会在 Builder 校验时报错。
 - 该特性主要解决“穿透流量放大”，不解决数据一致性问题。

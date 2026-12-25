@@ -19,7 +19,7 @@ type NotFoundFallbackConfig[T any] struct {
 	Cache cache.Cache[T]
 	// 如果传入的 FallbackFn 为空不会报错，表现为透传请求
 	FallbackFn FallbackFn[T]
-	// 写入空缓存时的 ttl，会透传给 cache.Set
+	// 写入兜底占位值／回退值时的 ttl，会透传给 cache.Set
 	//
 	// 当调用GetWithTTL时如果传入的 Cache 返回了 cache.ErrNotFound 那么此时返回的就是这里写入的 TTL
 	WriteBackTTL time.Duration
@@ -72,7 +72,7 @@ func (d *NotFoundFallbackDecorator[T]) protectFromPenetration(ctx context.Contex
 	return val, nil
 }
 
-// GetWithTTL 如果触发了 FallbackFn 此时返回的 ttl 是初始化时设置的写入空缓存过期时间的ttl
+// GetWithTTL 如果触发了 FallbackFn 此时返回的 ttl 是初始化时设置的写入兜底占位值／回退值过期时间的ttl
 func (d *NotFoundFallbackDecorator[T]) GetWithTTL(ctx context.Context, key string, opts ...cache.CallOption) (T, time.Duration, error) {
 	val, ttl, err := d.cache.GetWithTTL(ctx, key, opts...)
 	if err == nil {

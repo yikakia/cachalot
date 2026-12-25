@@ -23,5 +23,5 @@
    - 避免不必要的压缩和复杂的装饰器。
 
 4. **如果你的后端加载逻辑非常重：**
-   - 开启 `.WithSingleflight()` 以收敛并发。
+   - 开启 `.WithSingleflight(true)` 以收敛并发。
    - 考虑 `.WithLogicExpire*` 以异步刷新。
